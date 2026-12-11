@@ -5,7 +5,7 @@ public developer APIs, detects developer-friction signals with deterministic rul
 drafts a ready-to-send action message, and **waits for human approval** before
 dispatching anything externally.
 
-> Status: 🚧 Work in progress
+> Status: ðŸš§ Work in progress (project scaffold only)
 
 ## What it does
 
@@ -38,11 +38,32 @@ Any public `owner/repo` can also be analyzed on demand.
 
 ## Getting started
 
-_Setup instructions will be added as the implementation lands._
+### Requirements
+- Node.js 18+
+- A GitHub Personal Access Token (no extra scopes needed for public repos). Without a token GitHub allows only 60 requests/hour, which is too few.
+
+### Run locally
+```bash
+npm install
+cp .env.example .env.local   # then paste your token after GITHUB_TOKEN=
+npx vercel dev
+```
+
+`vercel dev` runs the React app and the `/api` functions together, so the GitHub proxy and webhook sender work locally.
+The first run asks you to log in to Vercel and link the project; follow the prompts.
+
+`npm run dev` also works, but it starts only the frontend. The `/api` calls will fail.
+
+### Deploy to Vercel
+1. In the Vercel dashboard, choose **Add New â†’ Project** and import this GitHub repo.
+2. Leave the defaults (Vercel detects Vite). Under **Environment Variables**, add `GITHUB_TOKEN` with your token.
+3. Deploy. Later pushes to `main` redeploy automatically.
+
+The token lives only on the server (`api/github.js`). It is never sent to the browser.
 
 ## Documentation
 
-- `ARCHITECTURE.md`: data pipeline, signal formulas, API edge cases, workflow and control design, trade-offs and next steps _(coming soon)_
+- `ARCHITECTURE.md`: data pipeline, signal formulas, API edge cases, workflow and control design, trade-offs and next steps _(headings only for now)_
 
 ## Live demo
 
