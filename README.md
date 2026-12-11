@@ -1,0 +1,49 @@
+# OSS Friction & Triage Engine
+
+A closed-loop triage system for open-source repositories. It ingests live activity from
+public developer APIs, detects developer-friction signals with deterministic rules,
+drafts a ready-to-send action message, and **waits for human approval** before
+dispatching anything externally.
+
+> Status: 🚧 Work in progress
+
+## What it does
+
+| Stage | Description |
+|---|---|
+| **1. Sense** | Fetch and normalize PRs, issues and releases from the GitHub REST API, plus project health data (OpenSSF Scorecard, package releases) from deps.dev. Handles pagination, rate limits, missing timestamps, PR/issue separation and bot filtering. |
+| **2. Detect** | Rule-based signals with configurable thresholds: **Maintainer Bottleneck**, **Silent Contributor Churn** and **Post-Release Regression**. |
+| **3. Decide** | Score each signal and route it to a queue (High-Priority / Watchlist / Noise), showing the exact metric math behind every score. |
+| **4. Draft** | Generate a structured action message (Slack nudge, contributor check-in, bug escalation brief) populated with real metrics, timestamps and GitHub links. |
+| **5. Human-in-the-loop** | An operator inspects why each rule fired, tunes thresholds live, edits the draft, and chooses **Approve & Send**, **Snooze** or **Override**. Approve fires a real outbound webhook. |
+
+## Design principles
+
+- **Deterministic:** all detection, scoring and drafting is plain application code. No runtime LLM calls.
+- **Explainable:** every score shows its inputs and formula.
+- **Human approval required:** nothing leaves the system without an explicit operator action.
+
+## Data sources
+
+- GitHub REST API: `/repos/{owner}/{repo}/pulls`, `/issues`, `/releases`
+- deps.dev API (v3alpha): `/projects/github.com%2F{owner}%2F{repo}`, `/systems/{sys}/packages/{pkg}`
+
+## Preloaded repositories
+
+- `ClickHouse/ClickHouse`
+- `fastapi/fastapi`
+- `langchain-ai/langchain`
+
+Any public `owner/repo` can also be analyzed on demand.
+
+## Getting started
+
+_Setup instructions will be added as the implementation lands._
+
+## Documentation
+
+- `ARCHITECTURE.md`: data pipeline, signal formulas, API edge cases, workflow and control design, trade-offs and next steps _(coming soon)_
+
+## Live demo
+
+_Link will be added after deployment._
