@@ -30,11 +30,15 @@ dispatching anything externally.
 
 ## Preloaded repositories
 
-- `ClickHouse/ClickHouse`
-- `fastapi/fastapi`
-- `langchain-ai/langchain`
+- `langchain-ai/langchain`: chosen to demonstrate Post-Release Regression (many bug-labelled issues)
+- `pydantic/pydantic`: chosen to demonstrate Maintainer Bottleneck (merge time moving away from its baseline), with some Churn
+- `vitejs/vite`: chosen to demonstrate Silent Contributor Churn (open PRs from repeat contributors waiting 10+ days)
 
-Any public `owner/repo` can also be analyzed on demand.
+These were picked after checking live data from the GitHub endpoints the app uses. Any public `owner/repo` can also be analyzed on demand.
+
+## Known limitations
+
+- GitHub's `author_association` value `CONTRIBUTOR` can include staff who are not members of the organization. One repo showed a "contributor" with 82 merged PRs. The app does not try to correct for this.
 
 ## Getting started
 
