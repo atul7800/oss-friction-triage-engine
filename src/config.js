@@ -3,12 +3,12 @@
 
 export const config = {
   // Repos loaded on start. Any public owner/repo can also be typed into the input box.
-  repos: ["ClickHouse/ClickHouse", "fastapi/fastapi", "langchain-ai/langchain"],
+  repos: ["langchain-ai/langchain", "pydantic/pydantic", "vitejs/vite"],
 
   // A login is treated as a bot if it matches any of these (checked in Stage 1).
   bots: {
     suffixes: ["[bot]"],
     prefixes: ["robot-"],
-    names: ["dependabot", "renovate", "github-actions"],
+    names: ["dependabot", "renovate", "github-actions", "Copilot"],
   },
 };
