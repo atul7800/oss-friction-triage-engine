@@ -1,5 +1,5 @@
-// All tunable values live here. Nothing else in the code should contain magic numbers.
-// Not a pipeline stage. Used by every stage. Thresholds are added as each rule is built.
+// This is the settings file. Every value we may want to change (repo names, bot names, page limits, and later the rule limits) lives here.
+// To change a setting, edit it here and nowhere else. This is not a pipeline stage: the stages only read from it.
 
 export const config = {
   // Repos loaded on start. Any public owner/repo can also be typed into the input box.
