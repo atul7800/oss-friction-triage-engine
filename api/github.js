@@ -44,11 +44,7 @@ export default async function handler(req, res) {
     perPage = 100;
   }
 
-  // Now we build the GitHub address to call. The brief names the two lists, and each needs a "filter":
-  //   pulls  -> state=all  means every pull request, open or closed. We need closed ones too, because the
-  //                        merge times of finished pull requests tell us how fast the maintainers are.
-  //   issues -> state=open means only open issues. (GitHub also puts open pull requests in this list.)
-  // The releases list needs no filter.
+  // Now we build the GitHub address to call. The brief names the two lists (pulls and issues).
   let filter = "";
   if (kind === "pulls") {
     filter = "state=all&";
