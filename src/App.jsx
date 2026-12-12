@@ -110,6 +110,16 @@ export default function App() {
     }
   }
 
+  // Repos you typed go on top (newest first), so a new result or error is right under the input box.
+  // The preloaded repos stay below, in their normal order.
+  const names = Object.keys(results);
+  const typedNames = names.filter((name) => !config.repos.includes(name)).reverse();
+  const preloadedNames = names.filter((name) => config.repos.includes(name));
+  const shownNames = typedNames.concat(preloadedNames);
+
+  // While any repo is still loading, the Analyze button is disabled.
+  const isLoading = names.some((name) => results[name].status === "loading");
+
   return (
     <main>
       <h1>OSS Friction &amp; Triage Engine</h1>
@@ -121,10 +131,12 @@ export default function App() {
           onChange={(event) => setTyped(event.target.value)}
           placeholder="owner/repo, for example ClickHouse/ClickHouse"
         />
-        <button onClick={analyzeTyped}>Analyze</button>
+        <button onClick={analyzeTyped} disabled={isLoading}>
+          {isLoading ? "Loading..." : "Analyze"}
+        </button>
       </div>
 
-      {Object.keys(results).map((name) => (
+      {shownNames.map((name) => (
         <RepoSummary key={name} name={name} result={results[name]} />
       ))}
     </main>
