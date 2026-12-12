@@ -1,6 +1,6 @@
-// Stage 1: Sense. Loads the pull requests, issues and releases of one repo from our /api/github function,
-// then cleans them (PR/issue split, bots, missing dates). The screen calls senseRepo, and the rules
-// in 2-detect.js only ever read the clean data it returns.
+// Stage 1: Sense. Loads the pull requests, issues and releases of one repo from our /api/github function
+// and the project facts from /api/depsdev, then cleans them (PR/issue split, bots, missing dates).
+// The screen calls senseRepo, and the rules in 2-detect.js only ever read the clean data it returns.
 
 import { config } from "../config.js";
 
@@ -49,6 +49,43 @@ async function getAllPages(owner, repo, kind) {
     }
   }
   return { items: items, hitPageLimit: true };
+}
+
+// ---------- deps.dev ----------
+
+// Gives back the number, or null if the value is missing or is not a number. (Zero stays zero.)
+function numberOrNull(value) {
+  if (typeof value === "number") {
+    return value;
+  }
+  return null;
+}
+
+// Asks our /api/depsdev function for the project facts: stars, forks and the OpenSSF Scorecard score.
+// These facts are extra context for the operator. No rule needs them, so if deps.dev has nothing or fails,
+// we return null ("not available") and the repo still loads. A repo can also exist on deps.dev without
+// a Scorecard (fastapi), and then "scorecard" is null.
+async function getProject(owner, repo) {
+  try {
+    const address = "/api/depsdev?owner=" + encodeURIComponent(owner) + "&repo=" + encodeURIComponent(repo);
+    const response = await fetch(address);
+    if (!response.ok) {
+      return null;
+    }
+    const data = await response.json();
+
+    let scorecard = null;
+    if (data.scorecard) {
+      scorecard = numberOrNull(data.scorecard.overallScore);
+    }
+    return {
+      stars: numberOrNull(data.starsCount),
+      forks: numberOrNull(data.forksCount),
+      scorecard: scorecard,
+    };
+  } catch (error) {
+    return null;
+  }
 }
 
 // ---------- Cleaning ----------
@@ -244,6 +281,8 @@ function getHistory(rawItems, hitPageLimit) {
 //   issues    clean real issues: number, title, url, author, role, createdAt, comments, labels
 //   releases  clean releases, newest first: name, tag, url, publishedAt
 //   history   how far back the loaded data reaches, for pulls and for issues: oldest, coversDays, hitPageLimit
+//   project   facts from deps.dev: stars, forks, scorecard (a number from 0 to 10, or null). The whole thing
+//             is null when deps.dev has nothing about the repo. The screen then shows "not available".
 //   botsRemoved, skipped   how many items we removed as bots, and how many we skipped for a missing date
 export async function senseRepo(fullName) {
   const parts = fullName.trim().split("/");
@@ -260,6 +299,9 @@ export async function senseRepo(fullName) {
   // Releases: we only need the newest few, so one page is enough.
   const rawReleases = await getPage(owner, repo, "releases", 1, config.github.releasesToFetch);
 
+  // The deps.dev facts. This call never fails the repo: at worst, project is null.
+  const project = await getProject(owner, repo);
+
   // Step 3 of this stage: clean it.
   const commentsByNumber = getCommentsByNumber(rawIssues.items);
   const pulls = cleanPulls(rawPulls.items, commentsByNumber);
@@ -275,6 +317,7 @@ export async function senseRepo(fullName) {
       pulls: getHistory(rawPulls.items, rawPulls.hitPageLimit),
       issues: getHistory(rawIssues.items, rawIssues.hitPageLimit),
     },
+    project: project,
     botsRemoved: pulls.botsRemoved + issues.botsRemoved,
     skipped: pulls.skipped + issues.skipped + releases.skipped,
   };
