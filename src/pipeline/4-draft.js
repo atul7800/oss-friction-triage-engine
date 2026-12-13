@@ -8,11 +8,6 @@ function linksText(links) {
   return links.map((link) => link.text + ": " + link.url).join(", ");
 }
 
-// The last line of every message, so the reader knows where it came from and how urgent it was judged.
-function footer(signal) {
-  return "\n\n(Sent from the OSS triage engine. Score " + signal.score + ", queue " + signal.queue + ".)";
-}
-
 // Template for rule 1: a Slack nudge to the maintainers.
 function draftBottleneck(signal) {
   const m = signal.metrics;
@@ -20,7 +15,7 @@ function draftBottleneck(signal) {
     "Heads up on " + signal.repo + ": pull requests accepted in the last " + signal.limits.recentDays +
     " days took a median of " + m.recentMedianHours + " hours, against " + m.baselineMedianHours +
     " hours before (" + m.ratio + " times slower, our limit is " + signal.limits.mergeTimeMultiplier + " times). " +
-    "Slowest recent ones: " + linksText(signal.links) + ". Can we look at review time this week?" + footer(signal)
+    "Slowest recent ones: " + linksText(signal.links) + ". Can we look at review time this week?"
   );
 }
 
@@ -32,7 +27,7 @@ function draftChurn(signal) {
     signal.subject.author + " (" + m.mergedBefore + " accepted PRs before) opened " + label + " #" +
     signal.subject.number + " on " + m.openedAt + ". It has waited " + m.daysWaiting +
     " days with no reply (our limit is " + signal.limits.slaDays + "). Link: " + signal.subject.url +
-    ". Can someone take a look?" + footer(signal)
+    ". Can someone take a look?"
   );
 }
 
@@ -43,7 +38,7 @@ function draftRegression(signal) {
     m.afterCount + " new bug reports in the " + m.afterDays + " days after " + m.release + " (released " +
     m.releasedAt + "): " + m.afterRate + " a day, against " + m.beforeRate + " a day before (our limit is " +
     signal.limits.bugSpikeMultiplier + " times). Release: " + signal.subject.url + ". Bug reports: " +
-    linksText(signal.links) + ". Did " + m.release + " break something?" + footer(signal)
+    linksText(signal.links) + ". Did " + m.release + " break something?"
   );
 }
 

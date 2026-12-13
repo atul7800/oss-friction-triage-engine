@@ -1,24 +1,11 @@
 // The three queues: High, Medium and Low. Each signal is one line: score, repo, title. Highest score first.
 // One list across all repos (choice 1A), so "what is the worst thing right now?" is answered in one look.
-// The Repo filter shows only one repo when the operator wants that.
 
 const QUEUE_NAMES = ["High", "Medium", "Low"];
 
-export default function Queues({ signals, selectedId, onSelect, repoNames, repoFilter, onRepoFilter }) {
+export default function Queues({ signals, selectedId, onSelect }) {
   return (
     <div className="queues">
-      <div className="row">
-        <label htmlFor="repo-filter">Show</label>
-        <select id="repo-filter" value={repoFilter} onChange={(event) => onRepoFilter(event.target.value)}>
-          <option value="all">All repos</option>
-          {repoNames.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-
       {QUEUE_NAMES.map((queue) => {
         const inQueue = signals.filter((signal) => signal.queue === queue);
         return (
@@ -41,6 +28,25 @@ export default function Queues({ signals, selectedId, onSelect, repoNames, repoF
           </section>
         );
       })}
+    </div>
+  );
+}
+
+// The Repo filter: shows only one repo when the operator wants that.
+// WHY it is its own part, above the two columns: so the High queue (left) and the detail box (right) start at the
+// same height.
+export function RepoFilter({ repoNames, repoFilter, onRepoFilter }) {
+  return (
+    <div className="row repo-filter">
+      <label htmlFor="repo-filter">Show</label>
+      <select id="repo-filter" value={repoFilter} onChange={(event) => onRepoFilter(event.target.value)}>
+        <option value="all">All repos</option>
+        {repoNames.map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
