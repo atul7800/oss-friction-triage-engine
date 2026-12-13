@@ -89,6 +89,12 @@ function detectBottleneck(data, limits, now) {
     if (pull.state !== "merged" || pull.mergedAt === null) {
       continue;
     }
+    // Only PRs opened by outsiders count. WHY: this rule measures how long helpers wait for the maintainers.
+    // Maintainers often open and accept their own small fixes within minutes. On real data (pydantic) those
+    // pulled the "normal" figure down to 1 hour and made the slow-down look 25 times instead of 14.5 times.
+    if (limits.maintainerRoles.includes(pull.role)) {
+      continue;
+    }
     const mergedTime = pull.mergedAt.getTime();
     const hours = (mergedTime - pull.createdAt.getTime()) / MS_PER_HOUR;
     const item = { number: pull.number, url: pull.url, hours: hours };
@@ -190,6 +196,7 @@ function detectChurn(data, limits, now) {
   }
 
   let unknownCount = 0;
+  let tooOldCount = 0;
 
   for (const entry of items) {
     const item = entry.item;
@@ -197,9 +204,9 @@ function detectChurn(data, limits, now) {
       continue; // a deleted account: there is nobody to check in with
     }
 
-    // Question 1: is the author a repeat contributor?
+    // Question 1: is the author a repeat contributor? Only accepted PRs we can see count (see config.js for why).
     const mergedBefore = mergedByAuthor[item.author] || 0;
-    const isRepeat = mergedBefore >= limits.minMergedBefore || item.role === "CONTRIBUTOR";
+    const isRepeat = mergedBefore >= limits.minMergedBefore;
     // Question 2: is the author an outsider, not a maintainer?
     const isMaintainer = limits.maintainerRoles.includes(item.role);
     // Question 3 (still open) is already true: we only collected open items above.
@@ -207,6 +214,11 @@ function detectChurn(data, limits, now) {
     const daysWaiting = Math.floor((now.getTime() - item.createdAt.getTime()) / MS_PER_DAY);
 
     if (!isRepeat || isMaintainer || daysWaiting <= limits.slaDays) {
+      continue;
+    }
+    // Too old: already abandoned. We count these and say so in a note, instead of hiding them silently.
+    if (daysWaiting > limits.maxDays) {
+      tooOldCount++;
       continue;
     }
 
@@ -221,11 +233,7 @@ function detectChurn(data, limits, now) {
 
     // All five answers are yes: this is a problem.
     const label = entry.kind === "pr" ? "PR" : "issue";
-    const mergedText = mergedBefore + " accepted PR" + (mergedBefore === 1 ? "" : "s") + " before";
-    let repeatText = mergedText;
-    if (mergedBefore < limits.minMergedBefore) {
-      repeatText = mergedText + ", GitHub role CONTRIBUTOR";
-    }
+    const repeatText = mergedBefore + " accepted PRs before";
     result.signals.push({
       id: "churn:" + data.repo + ":" + entry.kind + ":" + item.number,
       type: "churn",
@@ -239,7 +247,7 @@ function detectChurn(data, limits, now) {
         role: item.role,
         openedAt: dayText(item.createdAt),
       },
-      limits: { slaDays: limits.slaDays, minMergedBefore: limits.minMergedBefore },
+      limits: { slaDays: limits.slaDays, maxDays: limits.maxDays, minMergedBefore: limits.minMergedBefore },
       links: [],
       reason:
         "Repeat contributor (" + repeatText + "), not a maintainer, " + label + " still open, 0 comments, waited " +
@@ -247,6 +255,13 @@ function detectChurn(data, limits, now) {
     });
   }
 
+  if (tooOldCount > 0) {
+    result.notes.push({
+      rule: "churn",
+      text: tooOldCount + " item(s) from repeat contributors skipped: they have waited more than " + limits.maxDays +
+        " days with no reply, so they are treated as already abandoned.",
+    });
+  }
   if (unknownCount > 0) {
     result.notes.push({
       rule: "churn",

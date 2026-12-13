@@ -32,13 +32,17 @@ export const config = {
       mergeTimeMultiplier: 2, // a problem when recent is 2 times slower than normal, or more
       minRecentMerged: 5, // fewer recent accepted PRs than this: too few to trust, so a note, not a problem
       minBaselineMerged: 10, // the same for the "normal" period
+      maintainerRoles: ["OWNER", "MEMBER", "COLLABORATOR"], // PRs opened by these people are not counted: we measure
+      // how long OUTSIDERS wait for the maintainers, not how fast maintainers accept their own work
     },
 
     // Rule 2, Silent Contributor Churn: "a helper who has helped before is being ignored".
     churn: {
       slaDays: 7, // a problem when an item has waited MORE than 7 full days with 0 comments
-      minMergedBefore: 2, // a "repeat contributor" has at least this many accepted PRs in the loaded data...
-      // ...or has the GitHub role CONTRIBUTOR (GitHub's own label for "has had code accepted here before").
+      maxDays: 60, // items that waited more than 60 days are skipped: they are already abandoned, too late for a
+      // friendly check-in (the real-data run found PRs waiting 900 days that crowded out the useful ones)
+      minMergedBefore: 2, // a "repeat contributor" has at least this many accepted PRs that we can SEE in the loaded
+      // data. GitHub's CONTRIBUTOR label alone is not enough: it is also given to current and former staff.
       maintainerRoles: ["OWNER", "MEMBER", "COLLABORATOR"], // people with these roles run the project, so we skip them
       bonusPerMerged: 5, // extra score points for each earlier accepted PR (Stage 3)
       maxBonus: 25, // the extra points stop here, so the waiting time always counts more
@@ -54,12 +58,21 @@ export const config = {
 
       // Which release counts as "the new version". Some repos also publish small add-ons, and we must not blame
       // all new bugs on an add-on. A release counts only if its tag matches the repo's pattern below.
-      // A repo that is not listed uses the default: a plain version number such as "v7.3.0" or "0.115.2".
+      // A repo that is not listed uses the default: a version number such as "v7.3.0" or "0.115.2", with any
+      // count of numbers and an optional word after a dash, such as ClickHouse's "v26.11.18.10-stable".
+      // Add-ons like "create-vite@9.3.3" still do not match. Test versions are skipped by GitHub's pre-release mark.
       // Patterns are written as text, so they are easy to edit.
-      defaultReleaseTag: "^v?\\d+\\.\\d+(\\.\\d+)?$",
+      defaultReleaseTag: "^v?\\d+(\\.\\d+)+(-[a-z]+)?$",
       mainReleaseTag: {
         "langchain-ai/langchain": "^langchain==\\d", // langchain's main tags look like "langchain==1.2.0"
       },
+    },
+
+    // Stage 3, the score. It says how far a signal is on the way from its limit (0 points) to this many times its
+    // limit (100 points). With 5 and a 7-day limit: 7 days = 0, 35 days = 100. It was 2 at first, but on real data
+    // almost every signal then scored 100, so the queues could not tell them apart.
+    score: {
+      fullScoreAt: 5,
     },
 
     // Stage 3, the queues. The score goes from 0 to 100.

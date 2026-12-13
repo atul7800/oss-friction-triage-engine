@@ -2,11 +2,12 @@
 // signal in a queue: High, Medium or Low.
 // WHY: the operator cannot read every signal. The score puts the worst ones first, and the queues group them.
 //
-// The score is "how many percent past its own limit" the signal is:
-//     (measured - limit) / limit * 100
+// The score says how far the signal is on the way from its limit (0 points) to "fullScoreAt" times its limit
+// (100 points). With fullScoreAt = 5:
+//     (measured - limit) / (limit * (5 - 1)) * 100
 // WHY this way: the three rules measure different things (times slower, days, bug reports per day). They cannot
-// be compared directly, but "43% past its limit" can be compared with "75% past its limit".
-// Exactly at the limit gives 0. Twice the limit gives 100. The score never goes above 100.
+// be compared directly, but "11% of the way" can be compared with "40% of the way".
+// Exactly at the limit gives 0. Five times the limit gives 100. The score never goes above 100.
 // For the Churn rule only, we add extra points for each earlier accepted PR, because losing a proven helper
 // costs more. Those points stop at a maximum, so the waiting time always counts more.
 
@@ -51,11 +52,15 @@ function measuredAndLimit(signal, rules) {
 export function decideSignal(signal, rules) {
   const { measured, limit, intro } = measuredAndLimit(signal, rules);
 
-  // Part 1: how many percent past the limit.
-  const percentPast = Math.round(((measured - limit) / limit) * 100);
+  // Part 1: how far on the way from the limit (0) to fullScoreAt times the limit (100).
+  // The "room" is the distance between those two points. With a 7-day limit: 7 × (5 − 1) = 28 days.
+  const steps = rules.score.fullScoreAt - 1;
+  const room = limit * steps;
+  const percentPast = Math.round(((measured - limit) / room) * 100);
   let math =
-    intro + " Past the limit: (" + round2(measured) + " − " + round2(limit) + ") ÷ " + round2(limit) + " × 100 = " +
-    percentPast + ".";
+    intro + " Room from the limit to " + rules.score.fullScoreAt + " times the limit: " + round2(limit) + " × " + steps +
+    " = " + round2(room) + ". Past the limit: (" + round2(measured) + " − " + round2(limit) + ") ÷ " + round2(room) +
+    " × 100 = " + percentPast + ".";
 
   // Part 2 (Churn only): extra points for a proven helper.
   let bonus = 0;
