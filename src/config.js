@@ -1,4 +1,5 @@
-// This is the settings file. Every value we may want to change (repo names, bot names, page limits, and later the rule limits) lives here.
+// This is the settings file. Every value we may want to change (repo names, bot names, page limits, rule limits, and
+// the Approve settings) lives here.
 // To change a setting, edit it here and nowhere else. This is not a pipeline stage: the stages only read from it.
 
 export const config = {
@@ -80,5 +81,15 @@ export const config = {
       high: 60, // a score of 60 or more goes to High
       medium: 30, // 30 to 59 goes to Medium. Below 30 goes to Low (the brief's "Noise").
     },
+  },
+
+  // Stage 5, Approve: the operator's buttons (Approve, Snooze, Override) and the send function.
+  approve: {
+    snoozeDays: 7, // Snooze hides a signal for this many days. After that it comes back by itself, if the rule
+    // still finds it. WHY not forever: "snooze" means "remind me later". Hiding forever is what Override is for.
+    maxMessageLength: 4000, // the longest message we send. Slack cuts very long messages, and this also stops
+    // someone from using our server to send huge texts.
+    sendTimeoutSeconds: 10, // how long the server waits for the webhook address to answer before it gives up
+    storageKey: "oss-triage-engine:saved", // the name under which the browser keeps the saved status (localStorage)
   },
 };
