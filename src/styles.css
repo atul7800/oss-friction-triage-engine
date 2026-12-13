@@ -1,44 +1,290 @@
+/* Plain, simple styles. No design library, so there is nothing extra to learn or install. */
+
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
   color: #1a1a1a;
+  background: #fafafa;
 }
 
 main {
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 16px 24px;
 }
 
-.analyze {
-  display: flex;
-  gap: 8px;
-  margin: 16px 0;
+h1 {
+  font-size: 1.5rem;
 }
 
-.analyze input {
-  flex: 1;
-  padding: 8px;
+h2 {
+  font-size: 1.1rem;
+  margin: 12px 0 6px;
 }
 
-.repo {
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  padding: 8px 16px;
-  margin-bottom: 12px;
+h3 {
+  font-size: 0.95rem;
+  margin: 14px 0 4px;
+}
+
+button {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 .error {
   color: #b00020;
 }
 
-.signal {
+/* Top bar: two rows, each with a label, a wide input and maybe a button. */
+.topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.row label {
+  width: 70px;
+  font-weight: 600;
+}
+
+.row input {
+  flex: 1;
+  padding: 8px;
+}
+
+/* Repo status lines. */
+.repo-status {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.repo-line {
+  padding: 3px 0;
+}
+
+.notes {
+  margin: 2px 0 4px;
+  color: #555;
+}
+
+/* Limits panel. */
+.limits {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.limits summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px 16px;
+  margin: 10px 0;
+}
+
+.limits-grid label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  align-items: center;
+}
+
+.limits-grid input {
+  width: 70px;
+}
+
+/* Two columns: queues on the left, the detail box on the right. On a narrow screen they stack. */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Queues. */
+.queue {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-left-width: 5px;
+  border-radius: 6px;
+  padding: 4px 10px 8px;
+  margin-top: 10px;
+}
+
+.queue-high {
+  border-left-color: #c62828;
+}
+
+.queue-medium {
+  border-left-color: #ef8f00;
+}
+
+.queue-low {
+  border-left-color: #9e9e9e;
+}
+
+.empty {
+  color: #777;
+  margin: 4px 0;
+}
+
+.signal-line {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-top: 1px solid #eee;
+  padding: 6px 4px;
+}
+
+.signal-line:hover,
+.signal-line.selected {
+  background: #eef4ff;
+}
+
+.score {
+  font-weight: 700;
+  min-width: 28px;
+}
+
+.repo-name {
+  color: #555;
+  white-space: nowrap;
+}
+
+/* Detail box. */
+.detail {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px 16px 16px;
+  position: sticky;
+  top: 12px;
+}
+
+.detail table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.detail td {
+  border-bottom: 1px solid #eee;
+  padding: 3px 12px 3px 0;
+}
+
+.math {
+  background: #f6f6f6;
+  padding: 8px;
+  font-size: 0.9rem;
+}
+
+.detail textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.actions p {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
+.approve {
+  background: #1b5e20;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+}
+
+.approve:disabled {
+  background: #9e9e9e;
+}
+
+.hint {
+  color: #555;
+  font-size: 0.85rem;
+}
+
+.status-line {
+  font-weight: 600;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #0b57d0;
+  padding: 2px 0;
+  text-align: left;
+}
+
+/* Done list. */
+.done {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 4px 10px 8px;
+  margin-top: 10px;
+}
+
+.done-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   border-top: 1px solid #eee;
   padding: 4px 0;
 }
 
-.signal pre {
-  white-space: pre-wrap;
-  background: #f6f6f6;
-  padding: 8px;
+.badge {
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eee;
+}
+
+.badge-sent {
+  background: #c8e6c9;
+}
+
+.badge-snoozed {
+  background: #fff3c4;
 }
