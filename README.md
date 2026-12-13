@@ -44,17 +44,6 @@ and puts it in **High**. How 63 is worked out, step by step, is in [ARCHITECTURE
 - deps.dev API (v3alpha): `/projects/github.com%2F{owner}%2F{repo}` for stars, forks and the OpenSSF Scorecard.
 - The brief also lists a package address (`/systems/{sys}/packages/{pkg}`). It is not used, because no rule needs package data: the release rule gets release dates from GitHub.
 
-### Why the deps.dev package address is not used
-
-The brief lists a second deps.dev address, `/systems/{sys}/packages/{pkg}`. It gives facts about a **package**: the
-thing people download and install, for example `vite` from npm or `pydantic` from PyPI. We decided not to use it:
-
-1. **No rule needs it.** The release rule needs the release date, and GitHub's release list already gives it.
-2. **A repo name does not tell us the package name.** For example, `langchain-ai/langchain` publishes many
-   packages (`langchain`, `langchain-core`, `langchain-openai` and more). We would need a hand-written list for
-   every repo, and a repo typed into the box would have none.
-3. **More requests and more ways to fail**, with nothing new to show on the screen.
-
 ## Preloaded repositories
 
 - `langchain-ai/langchain`: chosen to show Post-Release Regression (many bug-labelled issues).
