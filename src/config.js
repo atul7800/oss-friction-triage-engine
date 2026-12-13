@@ -74,8 +74,9 @@ export const config = {
     },
 
     // Stage 3, the score. It says how far a signal is on the way from its limit (0 points) to this many times its
-    // limit (100 points). With 5 and a 7-day limit: 7 days = 0, 35 days = 100. It was 2 at first, but on real data
-    // almost every signal then scored 100, so the queues could not tell them apart.
+    // limit (100 points). With 5 and the slow-team limit of 2 times: 2 times slower = 0 points, 10 times slower =
+    // 100 points. It was 2 at first, but on real data almost every signal then scored 100, so the queues could not
+    // tell them apart. The waiting rule uses its own value (rules.churn.fullScoreAt = 2), see above.
     score: {
       fullScoreAt: 5, // used by the slow-team and release rules. The waiting rule has its own (churn.fullScoreAt).
     },
