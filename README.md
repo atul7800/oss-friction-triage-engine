@@ -31,13 +31,6 @@ and puts it in **High**. How 63 is worked out, step by step, is in [ARCHITECTURE
 5. The message arrives on webhook.site. The problem moves to the Done list as "sent", and stays "sent" after a
    reload.
 
-## Design principles
-
-- **No AI at run time:** finding, scoring and writing messages is plain code and templates. The same data always
-  gives the same result.
-- **Explainable:** every score shows its numbers and its formula.
-- **A person decides:** nothing leaves the app without a click on Approve.
-
 ## Data sources
 
 - GitHub REST API: `/repos/{owner}/{repo}/pulls?state=all`, `/issues?state=open`, `/releases`
@@ -115,18 +108,6 @@ The token is kept only on the server (`api/github.js`). It is never sent to the 
    see "sent" or "snoozed".
 6. **Limited history in very busy repos.** We load at most 500 PRs and 500 open issues per repo (5 pages of 100).
    For ClickHouse that covers only about 2 days, so the rules show "limited history" instead of firing.
-7. **Rejected PRs use space.** GitHub's PR list cannot give "accepted PRs only", so rejected PRs take some of the
-   500 places.
-8. **The slow-team rule can miss PRs** that were opened long ago but accepted recently, because GitHub lists PRs
-   by the day they were opened. This can only hide a problem, never invent one.
-9. **A changed id counts as a new problem.** If a PR is closed and opened again with a new number, the app treats
-   it as new.
-10. **Some repos have no Scorecard** on deps.dev (for example fastapi). The app shows "not available".
-11. **One shared token on the live site.** One visit uses about 33 requests, and the token allows 5,000 an hour.
-    5,000 ÷ 33 = about 151 visits an hour. After that, the app shows "rate limit reached" with the time when it
-    works again.
-12. **Changed limits are not saved.** After a reload they come back from `src/config.js`.
-13. **Repo names that start with a dot** (like `.github`) are not accepted.
 
 ## Documentation
 

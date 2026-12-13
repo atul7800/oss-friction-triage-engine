@@ -20,19 +20,6 @@ One example runs through the whole page. It is based on the example in the brief
 
 The details of each part are below.
 
-## Words used on this page
-
-| Word | Meaning |
-|---|---|
-| Signal | One problem that a rule found, with its numbers. Example: "Sam has waited 10 days for a reply on PR #123." |
-| Note | A short message when a rule cannot give an answer, for example "limited history". It is never treated as a problem. |
-| Limit | The number where a rule says "this is now a problem". Example: 7 days of waiting. All limits live in `src/config.js`. |
-| Median | The middle number of a sorted list. For 2, 3 and 100 the median is 3. One very large number does not pull it up, unlike an average. |
-| Score | A number from 0 to 100 that says how bad a signal is. |
-| Queue | High, Medium or Low. The score alone decides the queue. |
-| Webhook address | A web address that receives a message, for example a Slack channel or a test address from webhook.site. |
-| Server function | A small piece of code that runs on Vercel, not in the browser. Our three are in the `api/` folder. |
-
 ## Flow diagram
 
 ```mermaid
@@ -104,7 +91,7 @@ is 7). Link: https://github.com/vitejs/vite/pull/123. Can someone take a look?"
 send the message. Only when the send works does the status become "sent". The status and the edited message are
 saved in the browser, so they survive a reload.
 
-**Sam:** Priya pastes her webhook.site address and clicks Approve. The message arrives. Sam's signal moves to the
+**Sam:** The operator pastes a webhook.site address and clicks Approve. The message arrives. Sam's signal moves to the
 Done list with status "sent". After a reload it is still "sent", so it is never sent twice.
 
 ## Signal formulas
