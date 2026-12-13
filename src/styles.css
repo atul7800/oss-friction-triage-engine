@@ -131,6 +131,11 @@ button:disabled {
 }
 
 /* Queues. */
+/* The first queue (High) has no space on top, so it starts level with the detail box on the right. */
+.queue:first-child {
+  margin-top: 0;
+}
+
 .queue {
   background: #fff;
   border: 1px solid #ddd;
@@ -138,6 +143,10 @@ button:disabled {
   border-radius: 6px;
   padding: 4px 10px 8px;
   margin-top: 10px;
+}
+
+.repo-filter {
+  margin-bottom: 10px;
 }
 
 .queue-high {
@@ -152,7 +161,7 @@ button:disabled {
   border-left-color: #9e9e9e;
 }
 
-.empty {
+p.empty {
   color: #777;
   margin: 4px 0;
 }

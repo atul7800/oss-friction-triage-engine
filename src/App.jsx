@@ -11,7 +11,7 @@ import { useState, useEffect, useMemo } from "react";
 import { config } from "./config.js";
 import { senseRepo } from "./pipeline/1-sense.js";
 import { detectSignals } from "./pipeline/2-detect.js";
-import { decideAll } from "./pipeline/3-decide.js";
+import { decideAll, byScore } from "./pipeline/3-decide.js";
 import { draftAll } from "./pipeline/4-draft.js";
 import {
   loadSaved,
@@ -29,7 +29,7 @@ import {
 import TopBar from "./components/TopBar.jsx";
 import RepoStatus from "./components/RepoStatus.jsx";
 import LimitsPanel from "./components/LimitsPanel.jsx";
-import Queues from "./components/Queues.jsx";
+import Queues, { RepoFilter } from "./components/Queues.jsx";
 import SignalDetail from "./components/SignalDetail.jsx";
 import DoneList from "./components/DoneList.jsx";
 
@@ -112,7 +112,7 @@ export default function App() {
   for (const name of Object.keys(found)) {
     allSignals = allSignals.concat(found[name].signals);
   }
-  allSignals.sort((a, b) => b.score - a.score);
+  allSignals.sort(byScore); // highest score first; same score: further past the limit first
   const shown = allSignals.filter((signal) => repoFilter === "all" || signal.repo === repoFilter);
   const open = shown.filter((signal) => currentStatus(saved[signal.id], now) === "new");
   const done = shown
@@ -164,15 +164,14 @@ export default function App() {
       <RepoStatus names={shownNames} results={results} found={found} />
       <LimitsPanel rules={rules} onChange={changeLimit} onReset={resetLimits} resetCount={resetCount} />
 
+      <RepoFilter repoNames={Object.keys(found)} repoFilter={repoFilter} onRepoFilter={setRepoFilter} />
+
       <div className="columns">
         <div>
           <Queues
             signals={open}
             selectedId={selectedId}
             onSelect={select}
-            repoNames={Object.keys(found)}
-            repoFilter={repoFilter}
-            onRepoFilter={setRepoFilter}
           />
           <DoneList
             items={done}

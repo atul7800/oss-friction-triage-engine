@@ -47,6 +47,10 @@ export const config = {
       maintainerRoles: ["OWNER", "MEMBER", "COLLABORATOR"], // people with these roles run the project, so we skip them
       bonusPerMerged: 5, // extra score points for each earlier accepted PR (Stage 3)
       maxBonus: 25, // the extra points stop here, so the waiting time always counts more
+      fullScoreAt: 2, // the waiting part of the score reaches 100 at 2 times the limit (14 days for a 7-day limit).
+      // WHY not the shared 5 below: the brief's own example (4 accepted PRs, 10 days with no reply) must be High.
+      // With 5 it scored 31 (Medium); with 2 it scores 63 (High). The 60-day skip above keeps very old waits out,
+      // so they no longer pile up at 100.
     },
 
     // Rule 3, Post-Release Regression: "a new version broke something".
@@ -73,7 +77,7 @@ export const config = {
     // limit (100 points). With 5 and a 7-day limit: 7 days = 0, 35 days = 100. It was 2 at first, but on real data
     // almost every signal then scored 100, so the queues could not tell them apart.
     score: {
-      fullScoreAt: 5,
+      fullScoreAt: 5, // used by the slow-team and release rules. The waiting rule has its own (churn.fullScoreAt).
     },
 
     // Stage 3, the queues. The score goes from 0 to 100.

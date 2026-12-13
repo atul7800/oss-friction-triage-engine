@@ -54,11 +54,13 @@ export function decideSignal(signal, rules) {
 
   // Part 1: how far on the way from the limit (0) to fullScoreAt times the limit (100).
   // The "room" is the distance between those two points. With a 7-day limit: 7 × (5 − 1) = 28 days.
-  const steps = rules.score.fullScoreAt - 1;
+  // The waiting rule has its own "full score at" (see config.js), the other two rules share rules.score.fullScoreAt.
+  const fullScoreAt = signal.type === "churn" ? rules.churn.fullScoreAt : rules.score.fullScoreAt;
+  const steps = fullScoreAt - 1;
   const room = limit * steps;
   const percentPast = Math.round(((measured - limit) / room) * 100);
   let math =
-    intro + " Room from the limit to " + rules.score.fullScoreAt + " times the limit: " + round2(limit) + " × " + steps +
+    intro + " Room from the limit to " + fullScoreAt + " times the limit: " + round2(limit) + " × " + steps +
     " = " + round2(room) + ". Past the limit: (" + round2(measured) + " − " + round2(limit) + ") ÷ " + round2(room) +
     " × 100 = " + percentPast + ".";
 
@@ -98,12 +100,21 @@ export function decideSignal(signal, rules) {
     math += " Score " + score + " is below " + rules.queues.medium + ", so Low.";
   }
 
-  return { ...signal, score: score, math: math, queue: queue };
+  // overLimit: how far past the limit, as a plain number with no rounding and no cap of 100. It is only used to
+  // order signals that have the same score: the one further past its limit comes first (for example, the longer wait).
+  const overLimit = (measured - limit) / limit;
+
+  return { ...signal, score: score, math: math, queue: queue, overLimit: overLimit };
+}
+
+// Highest score first. When two scores are the same, the one further past its limit comes first.
+export function byScore(a, b) {
+  return b.score - a.score || b.overLimit - a.overLimit;
 }
 
 // Decides every signal, and sorts them so the highest score comes first.
 export function decideAll(signals, rules) {
   const decided = signals.map((signal) => decideSignal(signal, rules));
-  decided.sort((a, b) => b.score - a.score);
+  decided.sort(byScore);
   return decided;
 }
