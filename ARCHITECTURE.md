@@ -8,6 +8,18 @@ One example runs through the whole page. It is based on the example in the brief
 > **Sam** has had 4 pull requests (PRs) accepted in `vitejs/vite`. Sam opened PR #123 on 2 December. Today is
 > 12 December. Nobody has replied. Our waiting limit is 7 days.
 
+## In one minute
+
+- **What it does:** loads live data for 3 repos from GitHub and deps.dev, finds three kinds of problems with fixed rules, scores each one from 0 to 100, sorts them into High, Medium and Low, and writes a ready-to-send message for each.
+- **Pipeline:** Sense (load and clean) → Detect (3 rules) → Decide (score and queue) → Draft (message) → Approve (a person decides).
+- **Rules:** the team got slow (recent median time to accept a PR is 2 times its normal or more); a helper is ignored (repeat contributor, still open, 0 comments, more than 7 days); a new version broke something (bug reports per day after a release are 2 times the rate before or more).
+- **Score:** how far past its limit. The brief's example (4 accepted PRs, 10 days with no reply) scores 63, which is High.
+- **No AI at run time:** every result comes from plain code, so the same data always gives the same result.
+- **A person decides:** the app never sends anything by itself. Only a click on Approve sends the webhook.
+- **Main trade-offs:** the status is saved in one browser only, at most 500 PRs and 500 issues are loaded per repo, and the live site shares one GitHub token.
+
+The details of each part are below.
+
 ## Words used on this page
 
 | Word | Meaning |
