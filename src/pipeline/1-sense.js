@@ -228,6 +228,36 @@ function cleanIssues(rawIssues) {
   return { list: list, botsRemoved: botsRemoved, skipped: skipped };
 }
 
+// The issues list also holds the OPEN pull requests. Many of them are older than the newest 500 pull requests
+// we load from the pulls list. WHY we keep them: the PRs that have waited longest are exactly the ones the
+// Churn rule must see (Phase 2 plan, choice 2). The issues list gives us the same facts we need
+// (number, author, role, date, comments), so this costs no extra request.
+// The Churn rule later joins this list with the pulls list by number, so the same PR is never counted twice.
+function cleanOpenPullsFromIssues(rawIssues) {
+  const list = [];
+  for (const raw of rawIssues) {
+    if (!raw.pull_request) {
+      continue; // a real issue, not a pull request
+    }
+    const createdAt = toDate(raw.created_at);
+    if (createdAt === null || isBot(raw.user)) {
+      continue; // the same cleaning as the pulls list (the counts were already made there)
+    }
+    list.push({
+      number: raw.number,
+      title: raw.title,
+      url: raw.html_url,
+      author: raw.user ? raw.user.login : "unknown",
+      role: raw.author_association || "NONE",
+      createdAt: createdAt,
+      mergedAt: null,
+      state: "open", // the issues list we load only has open items
+      comments: raw.comments,
+    });
+  }
+  return list;
+}
+
 // Cleans the raw releases. Draft releases are not public yet, so we leave them out.
 function cleanReleases(rawReleases) {
   const list = [];
@@ -247,6 +277,9 @@ function cleanReleases(rawReleases) {
       tag: raw.tag_name,
       url: raw.html_url,
       publishedAt: publishedAt,
+      // A pre-release is a test version (for example v2.14.0b1). The Regression rule must never treat it as
+      // "the new version", so we keep this mark.
+      prerelease: raw.prerelease === true,
     });
   }
   return { list: list, skipped: skipped };
@@ -279,7 +312,9 @@ function getHistory(rawItems, hitPageLimit) {
 //   pulls     clean pull requests: number, title, url, author, role, createdAt, mergedAt, state, comments
 //             (state is "open", "closed" or "merged". comments is null when unknown)
 //   issues    clean real issues: number, title, url, author, role, createdAt, comments, labels
-//   releases  clean releases, newest first: name, tag, url, publishedAt
+//   releases  clean releases, newest first: name, tag, url, publishedAt, prerelease (true or false)
+//   openPullsFromIssues  the open pull requests found in the issues list, in the same shape as "pulls"
+//             (they reach further back than the pulls list; the Churn rule uses them)
 //   history   how far back the loaded data reaches, for pulls and for issues: oldest, coversDays, hitPageLimit
 //   project   facts from deps.dev: stars, forks, scorecard (a number from 0 to 10, or null). The whole thing
 //             is null when deps.dev has nothing about the repo. The screen then shows "not available".
@@ -313,6 +348,7 @@ export async function senseRepo(fullName) {
     pulls: pulls.list,
     issues: issues.list,
     releases: releases.list,
+    openPullsFromIssues: cleanOpenPullsFromIssues(rawIssues.items),
     history: {
       pulls: getHistory(rawPulls.items, rawPulls.hitPageLimit),
       issues: getHistory(rawIssues.items, rawIssues.hitPageLimit),

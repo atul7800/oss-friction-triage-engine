@@ -1,9 +1,49 @@
-// TEMPORARY test view. It shows what Stage 1 (Sense) returns for each repo, so we can check the data by eye.
+// TEMPORARY test view. It shows what Stage 1 (Sense) loads for each repo, and the signals that Stages 2 to 4
+// (Detect, Decide, Draft) make from it, as plain text, so we can check them by eye.
 // Phase 3 replaces it with the real screen (queues, detail view, Approve / Snooze / Override).
 
 import { useState, useEffect } from "react";
 import { config } from "./config.js";
 import { senseRepo } from "./pipeline/1-sense.js";
+import { detectSignals } from "./pipeline/2-detect.js";
+import { decideAll } from "./pipeline/3-decide.js";
+import { draftAll } from "./pipeline/4-draft.js";
+
+// Runs Stages 2, 3 and 4 on one repo's clean data. Each stage hands its result to the next:
+// Detect finds the signals, Decide adds score + working + queue, Draft adds the message.
+function runRules(data) {
+  const found = detectSignals(data, config.rules, new Date());
+  const decided = decideAll(found.signals, config.rules);
+  return { signals: draftAll(decided), notes: found.notes };
+}
+
+// Shows the signals and notes of one repo, highest score first.
+function SignalList({ found }) {
+  return (
+    <div>
+      <h4>Signals: {found.signals.length}</h4>
+      {found.signals.length === 0 && <p>No problems found.</p>}
+      {found.signals.map((signal) => (
+        <div key={signal.id} className="signal">
+          <p>
+            <b>[{signal.queue}] score {signal.score}</b>: {signal.title} (<a href={signal.subject.url}>link</a>)
+          </p>
+          <p>Why: {signal.reason}</p>
+          <p>Working: {signal.math}</p>
+          <pre>{signal.draft}</pre>
+        </div>
+      ))}
+      <h4>Notes: {found.notes.length}</h4>
+      <ul>
+        {found.notes.map((note, index) => (
+          <li key={index}>
+            {note.rule}: {note.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 // Counts how many items in a list pass a test. Example: countIf(pulls, (p) => p.state === "open")
 function countIf(list, test) {
@@ -75,6 +115,7 @@ function RepoSummary({ name, result }) {
         <li>Bots removed: {data.botsRemoved}. Items skipped (missing date): {data.skipped}</li>
         <li>deps.dev: {projectText}</li>
       </ul>
+      <SignalList found={result.found} />
     </div>
   );
 }
@@ -90,7 +131,8 @@ export default function App() {
     setResults((old) => ({ ...old, [name]: { status: "loading" } }));
     try {
       const data = await senseRepo(name);
-      setResults((old) => ({ ...old, [name]: { status: "done", data: data } }));
+      const found = runRules(data);
+      setResults((old) => ({ ...old, [name]: { status: "done", data: data, found: found } }));
     } catch (error) {
       setResults((old) => ({ ...old, [name]: { status: "error", error: error.message } }));
     }
@@ -123,7 +165,7 @@ export default function App() {
   return (
     <main>
       <h1>OSS Friction &amp; Triage Engine</h1>
-      <p>Temporary test view: this shows what Stage 1 (Sense) loads. The real screen comes in Phase 3.</p>
+      <p>Temporary test view: this shows what Stage 1 (Sense) loads and the signals the rules find. The real screen comes in Phase 3.</p>
 
       <div className="analyze">
         <input

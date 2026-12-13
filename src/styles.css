@@ -31,3 +31,14 @@ main {
 .error {
   color: #b00020;
 }
+
+.signal {
+  border-top: 1px solid #eee;
+  padding: 4px 0;
+}
+
+.signal pre {
+  white-space: pre-wrap;
+  background: #f6f6f6;
+  padding: 8px;
+}
