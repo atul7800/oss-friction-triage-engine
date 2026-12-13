@@ -24,19 +24,17 @@ One example runs through the whole page. It is based on the example in the brief
 ## Flow diagram
 
 ```mermaid
-flowchart LR
-    GH["GitHub REST API<br/>pulls, issues, releases"] --> APIGH["api/github.js<br/>adds the secret token"]
-    DD["deps.dev API<br/>stars, forks, Scorecard"] --> APIDD["api/depsdev.js"]
-    APIGH --> S1["1. Sense<br/>1-sense.js<br/>clean data"]
-    APIDD --> S1
-    S1 --> S2["2. Detect<br/>2-detect.js<br/>three rules"]
-    S2 --> S3["3. Decide<br/>3-decide.js<br/>score and queue"]
-    S3 --> S4["4. Draft<br/>4-draft.js<br/>message"]
-    S4 --> UI["Screen<br/>queues and detail box"]
-    UI --> P{"Operator<br/>decides"}
-    P -->|Approve| SEND["api/send-webhook.js"] --> WH["Webhook address<br/>Slack or webhook.site"]
-    P -->|Snooze or Override| LS["Saved in the browser<br/>localStorage"]
-    SEND --> LS
+flowchart TD
+    A["GitHub and deps.dev<br/>(live data)"] --> B["Our server functions<br/>add the secret token"]
+    B --> C["1. Sense<br/>clean the data, remove bots"]
+    C --> D["2. Detect<br/>three rules find problems"]
+    D --> E["3. Decide<br/>score 0 to 100, queue"]
+    E --> F["4. Draft<br/>write the message"]
+    F --> G["Screen: High, Medium, Low queues"]
+    G --> H{"A person decides"}
+    H -->|Approve| I["Send to the webhook address<br/>(Slack or webhook.site)"]
+    H -->|Snooze or Override| J["Saved in the browser"]
+    I --> J
 ```
 
 Stages 1 to 4 run by themselves. Nothing leaves the app until a person clicks **Approve**.
