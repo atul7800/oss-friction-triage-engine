@@ -42,6 +42,7 @@ and puts it in **High**. How 63 is worked out, step by step, is in [ARCHITECTURE
 
 - GitHub REST API: `/repos/{owner}/{repo}/pulls?state=all`, `/issues?state=open`, `/releases`
 - deps.dev API (v3alpha): `/projects/github.com%2F{owner}%2F{repo}` for stars, forks and the OpenSSF Scorecard.
+- The brief also lists a package address (`/systems/{sys}/packages/{pkg}`). It is not used, because no rule needs package data: the release rule gets release dates from GitHub.
 
 ### Why the deps.dev package address is not used
 
@@ -137,16 +138,6 @@ The token is kept only on the server (`api/github.js`). It is never sent to the 
     works again.
 12. **Changed limits are not saved.** After a reload they come back from `src/config.js`.
 13. **Repo names that start with a dot** (like `.github`) are not accepted.
-
-## Next steps (not built)
-
-These are useful, but the brief does not ask for them:
-
-- A shared database for the status, so a team sees the same queue.
-- Check exactly who replied to each PR (one extra request per item), instead of using the comment count.
-- Use GitHub's Search API to list only accepted PRs, and load more history for very busy repos.
-- Keep GitHub answers on the server for a few minutes, so many visitors share one answer.
-- Use the deps.dev package address to compare GitHub releases with package publish dates.
 
 ## Documentation
 
